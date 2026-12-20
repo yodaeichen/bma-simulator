@@ -2,6 +2,12 @@
 
 Die Versionsnummer steht in `app/version.py` und wird unten auf jeder Seite des Simulators angezeigt.
 
+## 1.5.2
+
+- **Sicherheit:** Ein neues Passwort beendet jetzt alle anderen Anmeldungen dieses Benutzers sofort. Bisher blieben sie
+  bis zu 12 Stunden gültig, auch auf einem verlorenen Gerät. Wer sein eigenes Passwort ändert, bleibt dort angemeldet
+- Nach diesem Update müssen sich alle Benutzer einmal neu anmelden
+
 ## 1.5.1
 
 - **Lizenz:** Der Code steht jetzt unter der MIT-Lizenz (Datei `LICENSE`). Logo und Bilder (`app/static/icons/`,

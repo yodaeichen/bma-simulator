@@ -126,7 +126,7 @@ def get_db():
 def current_user(request: Request, db: Session = Depends(get_db)) -> m.User:
     uid = request.session.get("uid")
     user = db.get(m.User, uid) if uid else None
-    if not user:
+    if not user or not hmac.compare_digest(str(request.session.get("pw", "")), sec.session_stamp(user.password_hash)):
         raise LoginRequired()
     now = m.utcnow()
     if user.last_seen is None or (now - user.last_seen).total_seconds() > 60:  # höchstens einmal je Minute schreiben
@@ -319,6 +319,7 @@ async def login(request: Request, db: Session = Depends(get_db)):
     _failed.pop(username.lower(), None)
     request.session.clear()
     request.session["uid"] = user.id
+    request.session["pw"] = sec.session_stamp(user.password_hash)
     user.last_login = user.last_seen = m.utcnow()
     db.commit()
     return go("/")
@@ -1071,6 +1072,8 @@ async def benutzer_speichern(request: Request, user: m.User = Depends(allow("use
     target.is_admin = perms["users"] == 2
     if password:
         target.password_hash = sec.hash_password(password)
+        if target.id and target.id == user.id:
+            request.session["pw"] = sec.session_stamp(target.password_hash)
         target.invite_hash, target.invite_expires = "", None
     token = None if target.password_hash else einladung_starten(target)
     db.commit()
@@ -1183,6 +1186,7 @@ async def konto_speichern(request: Request, user: m.User = Depends(current_user)
         flash(request, "Das neue Passwort braucht mindestens 12 Zeichen und muss zweimal gleich eingegeben werden.", "err")
     else:
         user.password_hash = sec.hash_password(neu)
+        request.session["pw"] = sec.session_stamp(user.password_hash)
         db.commit()
         flash(request, "Passwort geändert.")
     return go("/konto")

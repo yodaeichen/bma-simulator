@@ -496,7 +496,11 @@ with TestClient(app, base_url="http://testserver") as c:
         r = a.post("/objekte/speichern", data={"csrf": t2, "id": "", "name": "Annas Halle"})
         assert "Melderliste: Annas Halle" in r.text and a.get("/").text.count("Übung öffnen") == 2, "selbst angelegtes Objekt ist freigegeben"
         assert "stimmt nicht" in a.post("/konto", data={"csrf": t2, "alt": "falsch", "neu": "neues-passwort-1", "neu2": "neues-passwort-1"}).text
+        alt = dict(a.cookies)
         assert "geändert" in a.post("/konto", data={"csrf": t2, "alt": "anna-passwort-1", "neu": "neues-passwort-1", "neu2": "neues-passwort-1"}).text
+        assert a.get("/", follow_redirects=False).status_code == 200, "das eigene Gerät bleibt angemeldet"
+        fremd = TestClient(app, base_url=str(a.base_url), cookies=alt)
+        assert fremd.get("/", follow_redirects=False).status_code == 303, "andere Anmeldungen sind beendet"
         assert a.post("/logout", data={"csrf": t2}).status_code == 200 and a.get("/", follow_redirects=False).status_code == 303
     with m.SessionLocal() as db:
         assert db.get(m.User, anna.id).last_seen is None, "nach dem Abmelden nicht mehr als aktiv geführt"
