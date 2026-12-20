@@ -269,6 +269,15 @@ SECRET_KEY=$(openssl rand -hex 32) ADMIN_PASSWORD=ein-langes-passwort COOKIE_SEC
 
 Der Dienst läuft bewusst als ein einzelner Prozess; die Anzeigen fragen den Zustand im Sekundentakt ab.
 
+## Unterstützen
+
+Dieses Projekt ist privat und für alle kostenlos, mit allen Funktionen. Wir entwickeln es in unserer Freizeit weiter und
+sind dafür auf Unterstützung angewiesen.
+
+Wer mag, hilft mit einem freiwilligen Beitrag über [GitHub Sponsors](https://github.com/sponsors/yodaeichen). Dafür gibt
+es keine Gegenleistung: keine Zusatzfunktionen, keinen bevorzugten Support und keinen Anspruch auf Weiterentwicklung.
+Eine Spendenquittung können wir nicht ausstellen.
+
 ## Lizenz
 
 Der Code steht unter der [MIT-Lizenz](LICENSE): Jeder darf ihn verwenden, ändern und weitergeben, auch in eigenen
